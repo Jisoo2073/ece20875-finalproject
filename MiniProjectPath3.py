@@ -122,40 +122,40 @@ print_numbers(allnumbers_images , model1_number_results)
 # 2. KNN
 model_2 = KNeighborsClassifier(n_neighbors=10)
 model_2.fit(X_train_reshaped, y_train)
-model2_results = model_2.predict(X_test_reshaped)
-#Calculate overall accuracy
-model2_Overall_Accuracy = OverallAccuracy(model2_results, y_test)
-print("The overall results of the K-Nearest Neighbors model is " + str(model2_Overall_Accuracy))
-
-model2_number_results = model_2.predict(allnumbers_reshaped)
+#Print the image and labels 
+model2_number_results = model_2.predict(allnumbers_reshaped) # Used in print_numbers function
 print_numbers(allnumbers_images, model2_number_results)
+#KNN Overall Accuracy for all numbers
+model2_results = model_2.predict(X_test_reshaped) # Used in OverallAccuracy function
+model2_Overall_Accuracy = OverallAccuracy(model2_results, y_test)
+print("Overall accuracy of K-Nearest Neighbors: " + str(model2_Overall_Accuracy))
 
-#Repeat for the MLP Classifier
+
+# 3. MLP
 model_3 = MLPClassifier(random_state=0)
-
-#train
 model_3.fit(X_train_reshaped, y_train)
-#predict  
-model3_results = model_3.predict(X_test_reshaped)
-#Calculate overall accuracy 
-model3_Overall_Accuracy = OverallAccuracy(model3_results, y_test)
-print("The overall results of the MLP Classifier model is " + str(model3_Overall_Accuracy))
-
-model3_number_results = model_3.predict(allnumbers_reshaped)
+model3_number_results = model_3.predict(allnumbers_reshaped) # Used in print_numbers function
 print_numbers(allnumbers_images, model3_number_results)
+#MLP Overall Accuracy for all numbers
+model3_results = model_3.predict(X_test_reshaped) # Used in OverallAccuracy function
+model3_Overall_Accuracy = OverallAccuracy(model3_results, y_test)
+print("Overall accuracy of MLP Classifier: " + str(model3_Overall_Accuracy))
+
+# From part1- part 7: safely done.
 
 
+
+#=====================
 #Part 8
-#Poisoning
+#Poisoning:Describe what is happening to the training data
 # Code for generating poison data. There is nothing to change here.
 noise_scale = 10.0
 poison = rng.normal(scale=noise_scale, size=X_train.shape)
-
-X_train_poison = X_train + poison
+X_train_poison = X_train + poison # use this as the new training data
 
 # Print poisoned images and labels
-poison_imgs, poison_labels = dataset_searcher(allnumbers, X_train_poison, y_train)
-print_numbers(poison_imgs, poison_labels)
+#poison_imgs, poison_labels = dataset_searcher(allnumbers, X_train_poison, y_train)
+#print_numbers(poison_imgs, poison_labels)
 
 
 #Part 9-11
@@ -163,48 +163,48 @@ print_numbers(poison_imgs, poison_labels)
 #reshape xtrain
 X_train_poison_reshaped = X_train_poison.reshape(X_train_poison.shape[0], -1)
 
-#use 3 models
 #Model1: GaussianNB
-model1_poison = GaussianNB()
-model1_poison.fit(X_train_poison_reshaped, y_train)
-model1_poison_results = model1_poison.predict(allnumbers_reshaped)
-
-
-print_numbers(allnumbers_images, model1_poison_results)
+model_1_poison = GaussianNB()
+model_1_poison.fit(X_train_poison_reshaped, y_train)
+model_1_poison_number_results = model_1_poison.predict(allnumbers_reshaped)
+print_numbers(allnumbers_images, model_1_poison_number_results)
+# Overall accuracy for model 1
+model_1_poison_results = model_1_poison.predict(X_test_reshaped) # Used in OverallAccuracy function
+model_1_poison_Overall_Accuracy = OverallAccuracy(model_1_poison_results, y_test)
+print("Overall accuracy of Gaussian: " + str(model_1_poison_Overall_Accuracy))
 
 #Model2: KNeighborsClassifier
-model2_poison = KNeighborsClassifier(n_neighbors=10)
-model2_poison.fit(X_train_poison_reshaped, y_train)
-model2_poison_results = model2_poison.predict(allnumbers_reshaped)
+model_2_poison = KNeighborsClassifier(n_neighbors=10)
+model_2_poison.fit(X_train_poison_reshaped, y_train) # the model is trained on the poisoned data
+model_2_poison_number_results = model_2_poison.predict(allnumbers_reshaped) # and tested on normal data
+print_numbers(allnumbers_images, model_2_poison_number_results)
+# Overall accuracy for model 2
+model_2_poison_results = model_2_poison.predict(X_test_reshaped) # Used in OverallAccuracy function
+model_2_poison_Overall_Accuracy = OverallAccuracy(model_2_poison_results, y_test)
+print("Overall accuracy of K-Nearest Neighbors: " + str(model_2_poison_Overall_Accuracy))
 
-print_numbers(allnumbers_images, model2_poison_results)
 
 #Model3: MLPClassifier
-model3_poison = MLPClassifier(random_state=0)
-model3_poison.fit(X_train_poison_reshaped, y_train)
-model3_poison_results = model3_poison.predict(allnumbers_reshaped)
-print_numbers(allnumbers_images, model3_poison_results)
+model_3_poison = MLPClassifier(random_state=0)
+model_3_poison.fit(X_train_poison_reshaped, y_train)
+model_3_poison_number_results = model_3_poison.predict(allnumbers_reshaped)
+print_numbers(allnumbers_images, model_3_poison_number_results)
+# Overall accuracy for model 3
+model_3_poison_results = model_3_poison.predict(X_test_reshaped) # Used in OverallAccuracy function
+model_3_poison_Overall_Accuracy = OverallAccuracy(model_3_poison_results, y_test)
+print("Overall accuracy of MLP Classifier: " + str(model_3_poison_Overall_Accuracy))
 
-# Accuracy of the poisoned models
-model1_number_results = model_1.predict(X_test_reshaped)
-# Overall accuracy of the poisoned model
-model1_poison_result = model1_poison.predict(X_test_reshaped)
-model1_poison_accuracy = OverallAccuracy(model1_poison_result, y_test) # poisoned
-model1_Overall_Accuracy = OverallAccuracy(model1_number_results, y_test) # normal
-
-model2_poison_result = model2_poison.predict(X_test_reshaped)
-model2_poison_accuracy = OverallAccuracy(model2_poison_result, y_test) # poisoned
-model2_Overall_Accuracy = OverallAccuracy(model2_number_results, y_test) # normal
-
-model3_poison_result = model3_poison.predict(X_test_reshaped)
-model3_poison_accuracy = OverallAccuracy(model3_poison_result, y_test) # poisoned
-model3_Overall_Accuracy = OverallAccuracy(model3_number_results, y_test) # normal
 
 #Part 10
-model1_accuracy_drop = (model1_Overall_Accuracy - model1_poison_accuracy)
-model2_accuracy_drop = (model2_Overall_Accuracy - model2_poison_accuracy)
-model3_accuracy_drop = (model3_Overall_Accuracy - model3_poison_accuracy)
-
+# Discuss how the three model performances have changed after poisoning the training data
+model1_accuracy_drop = (Model1_Overall_Accuracy - model_1_poison_Overall_Accuracy)
+model2_accuracy_drop = (model2_Overall_Accuracy - model_2_poison_Overall_Accuracy)
+model3_accuracy_drop = (model3_Overall_Accuracy - model_3_poison_Overall_Accuracy)
+print("======================")
+print("Accuracy drop for Gaussian model after poisoning: " + str(model1_accuracy_drop))
+print("Accuracy drop for K-Nearest Neighbors model after poisoning: " + str(model2_accuracy_drop))
+print("Accuracy drop for MLP model after poisoning: " + str(model3_accuracy_drop))
+print("======================")
 
 #Part 12-13
 # Denoise the poisoned training data, X_train_poison. 
@@ -225,46 +225,55 @@ _ = kernel_pca.fit(X_train_poison_reshaped)
 X_reconstructed = kernel_pca.inverse_transform(kernel_pca.transform(X_train_poison_reshaped))
 X_reconstructed_pca = pca.inverse_transform(pca.transform(X_train_poison_reshaped))
 
-#Print the denoised images and labels
-X_denoised_imges = X_reconstructed.reshape(X_train_poison.shape[0], 8, 8)
-denoised_imgs, denoised_labels = dataset_searcher(allnumbers, X_denoised_imges, y_train)
-print_numbers(denoised_imgs, denoised_labels)
+
 
 #Part 14-15
 #Determine the 3 models performance but with the denoised training data, X_train_denoised and y_train instead of X_train_poison and y_train
 X_train_denoised = X_reconstructed # already fited and transformed
-model1_denoised = GaussianNB()
-model1_denoised.fit(X_train_denoised, y_train)
-model1_denoised_result = model1_denoised.predict(allnumbers_reshaped)
-model1_denoised_accuracy = OverallAccuracy(model1_denoised_result, y_test)
-print("The overall results of the Gaussian model after denoising is " + str(model1_denoised_accuracy))
 
-#KNN
-model2_denoised = KNeighborsClassifier(n_neighbors=10)
-model2_denoised.fit(X_train_denoised, y_train)
-model2_denoised_result = model2_denoised.predict(allnumbers_reshaped)
-model2_denoised_accuracy = OverallAccuracy(model2_denoised_result, y_test)
+# Model 1: GaussianNB
+model_1_denoised = GaussianNB()
+model_1_denoised.fit(X_train_denoised, y_train)
+model_1_denoised_number_results = model_1_denoised.predict(allnumbers_reshaped)
+print_numbers(allnumbers_images, model_1_denoised_number_results)
+# Overall accuracy for model 1
+model_1_denoised_results = model_1_denoised.predict(X_test_reshaped) # Used in OverallAccuracy function
+model_1_denoised_Overall_Accuracy = OverallAccuracy(model_1_denoised_results, y_test)
+print("Overall accuracy of GaussianNB: " + str(model_1_denoised_Overall_Accuracy))
 
-print("The overall results of the K-Nearest Neighbors model after denoising is " + str(model2_denoised_accuracy))
 
-#MLP
-model3_denoised = MLPClassifier(random_state=0)
-model3_denoised.fit(X_train_denoised, y_train)
-model3_denoised_result = model3_denoised.predict(allnumbers_reshaped)
-model3_denoised_accuracy = OverallAccuracy(model3_denoised_result, y_test)
+# Model 2: KNeighborsClassifier
+model_2_denoised = KNeighborsClassifier(n_neighbors=10)
+model_2_denoised.fit(X_train_denoised, y_train)
+model_2_denoised_number_results = model_2_denoised.predict(allnumbers_reshaped)
+print_numbers(allnumbers_images, model_2_denoised_number_results)
+# Overall accuracy for model 2
+model_2_denoised_results = model_2_denoised.predict(X_test_reshaped) # Used in OverallAccuracy function
+model_2_denoised_Overall_Accuracy = OverallAccuracy(model_2_denoised_results, y_test)
+print("Overall accuracy of K-Nearest Neighbors: " + str(model_2_denoised_Overall_Accuracy))
 
-print("The overall results of the MLP Classifier model after denoising is " + str(model3_denoised_accuracy))
 
-print_numbers(allnumbers_images, model1_denoised_result)
-print_numbers(allnumbers_images, model2_denoised_result)
-print_numbers(allnumbers_images, model3_denoised_result)
+# Model 3: MLPClassifier
+model_3_denoised = MLPClassifier(random_state=0)
+model_3_denoised.fit(X_train_denoised, y_train)
+model_3_denoised_number_results = model_3_denoised.predict(allnumbers_reshaped)
+print_numbers(allnumbers_images, model_3_denoised_number_results)
+# Overall accuracy for model 3
+model_3_denoised_results = model_3_denoised.predict(X_test_reshaped) # Used in OverallAccuracy function
+model_3_denoised_Overall_Accuracy = OverallAccuracy(model_3_denoised_results, y_test)
+print("Overall accuracy of MLP Classifier: " + str(model_3_denoised_Overall_Accuracy))
 
-model1_improvement = model1_denoised_accuracy - model1_poison_accuracy
-model2_improvement = model2_denoised_accuracy - model2_poison_accuracy
-model3_improvement = model3_denoised_accuracy - model3_poison_accuracy
 
-print("The improvement in accuracy for the Gaussian model after denoising is " + str(model1_improvement))
-print("The improvement in accuracy for the K-Nearest Neighbors model after denoising is " + str(model2_improvement))
-print("The improvement in accuracy for the MLP Classifier model after denoising is " + str(model3_improvement))
+# Part 15: Have the performances improved? Or was there no significant difference?
+model1_improvement = model_1_denoised_Overall_Accuracy - model_1_poison_Overall_Accuracy
+model2_improvement = model_2_denoised_Overall_Accuracy - model_2_poison_Overall_Accuracy
+model3_improvement = model_3_denoised_Overall_Accuracy - model_3_poison_Overall_Accuracy
+
+print("======================")
+print("Accuracy improvement for Gaussian model after denoising: " + str(model1_improvement))
+print("Accuracy improvement for K-Nearest Neighbors model after denoising: " + str(model2_improvement))
+print("Accuracy improvement for MLP model after denoising: " + str(model3_improvement))
+print("======================")
+
 #Explain how the model performances changed after the denoising process.
 
