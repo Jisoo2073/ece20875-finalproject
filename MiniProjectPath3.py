@@ -25,6 +25,8 @@ X_train, X_test, y_train, y_test = train_test_split(images, labels, test_size=0.
 #Explanation: if I say number_list = [2,0,8,7,5], 
 # then I want to find all the images and labels
 #  that are 2,0,8,7,5 and put them in a numpy array.
+
+
 def dataset_searcher(number_list,images,labels):
   #insert code that when given a list of integers, will find the labels and images
   images_list = []
@@ -41,7 +43,9 @@ def dataset_searcher(number_list,images,labels):
 
   return images_nparray, labels_nparray
 
-# It print out the number of images and labels as title
+
+
+
 def print_numbers(images,labels):
   #insert code that when given images and labels (of numpy arrays)
 
@@ -57,6 +61,9 @@ def print_numbers(images,labels):
   plt.suptitle(f'Number of images: {len(images)}, Number of labels: {len(labels)}')
   plt.show()
 
+
+
+# Part 1 &2: 20875
 # We test the codes in here:
 class_numbers = [2,0,8,7,5]
 #Part 1
@@ -65,19 +72,23 @@ class_number_images , class_number_labels = dataset_searcher(class_numbers,image
 print_numbers(class_number_images , class_number_labels)
 
 
-model_1 = GaussianNB()
-
 #however, before we fit the model we need to change the 8x8 image data into 1 dimension
 # so instead of having the Xtrain data beign of shape 718 (718 images) by 8 by 8
 # the new shape would be 718 by 64
+
+# ---- 1D reshpaed Dataset ----
 X_train_reshaped = X_train.reshape(X_train.shape[0], -1)
 X_test_reshaped = X_test.reshape(X_test.shape[0], -1)
-#Now we can fit the model
+
+
+# 1. Gaussian Naive Bayes
+model_1 = GaussianNB()
 model_1.fit(X_train_reshaped, y_train)
 #Part 3 Calculate model1_results using model_1.predict()
 model1_results = model_1.predict(X_test_reshaped)
-#'''What should go in here? Hint, look at documentation and some reshaping may need to be done'''
 
+
+# OverallAccuracy function that takes in the results of the model and the actual values and returns the overall accuracy of the model
 def OverallAccuracy(results, actual_values):
   #Calculate the overall accuracy of the model (out of the predicted labels, how many were correct?)
   correct_predictions = np.sum(results == actual_values)
@@ -85,26 +96,32 @@ def OverallAccuracy(results, actual_values):
   return Accuracy
 
 
+
+
+#=====================
+# use allnumbers = [0,1,2,3,4,5,6,7,8,9]
+
 # Part 4
 Model1_Overall_Accuracy = OverallAccuracy(model1_results, y_test)
-print("The overall results of the Gaussian model is " + str(Model1_Overall_Accuracy))
+print("Overall accuracy of Gausian: " + str(Model1_Overall_Accuracy))
 
 
 #Part 5
 allnumbers = [0,1,2,3,4,5,6,7,8,9]
+
+# by using dataset_searcher, bring images and labels (answers)
 allnumbers_images, allnumbers_labels = dataset_searcher(allnumbers,images,labels)
 allnumbers_reshaped = allnumbers_images.reshape(allnumbers_images.shape[0], -1)
 model1_number_results = model_1.predict(allnumbers_reshaped)
 
-print_numbers(allnumbers_images, model1_number_results)
+# Correct images, labels that Gaussian predicted
+print_numbers(allnumbers_images , model1_number_results)
 
-#Part 6
-#Repeat for K Nearest Neighbors
+#Part 6: Repeat steps 3 and 5 with the KNeighbors Classifier and the MLPClassifier
+
+# 2. KNN
 model_2 = KNeighborsClassifier(n_neighbors=10)
-
-#Train
 model_2.fit(X_train_reshaped, y_train)
-#predict
 model2_results = model_2.predict(X_test_reshaped)
 #Calculate overall accuracy
 model2_Overall_Accuracy = OverallAccuracy(model2_results, y_test)
