@@ -1,0 +1,11 @@
+The overall results of the Gaussian model is 0.8007414272474513
+The overall results of the K-Nearest Neighbors model is 0.9545875810936052
+The overall results of the MLP Classifier model is 0.9147358665430955
+The overall results of the Gaussian model after denoising is 0.8183503243744208
+The overall results of the K-Nearest Neighbors model after denoising is 0.8164967562557924
+C:\Users\hwang\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0\LocalCache\local-packages\Python312\site-packages\sklearn\neural_network\_multilayer_perceptron.py:785: ConvergenceWarning: Stochastic Optimizer: Maximum iterations (200) reached and the optimization hasn't converged yet.
+  warnings.warn(
+The overall results of the MLP Classifier model after denoising is 0.8035217794253939
+The improvement in accuracy for the Gaussian model after denoising is 0.003707136237256714
+The improvement in accuracy for the K-Nearest Neighbors model after denoising is 0.21130676552363303
+The improvement in accuracy for the MLP Classifier model after denoising is 0.009267840593141896
