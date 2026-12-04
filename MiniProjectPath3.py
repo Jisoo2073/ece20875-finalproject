@@ -71,11 +71,11 @@ model_1 = GaussianNB()
 # so instead of having the Xtrain data beign of shape 718 (718 images) by 8 by 8
 # the new shape would be 718 by 64
 X_train_reshaped = X_train.reshape(X_train.shape[0], -1)
-
+X_test_reshaped = X_test.reshape(X_test.shape[0], -1)
 #Now we can fit the model
 model_1.fit(X_train_reshaped, y_train)
 #Part 3 Calculate model1_results using model_1.predict()
-model1_results = model_1.predict(X_test.reshape(X_test.shape[0], -1))
+model1_results = model_1.predict(X_test_reshaped)
 #'''What should go in here? Hint, look at documentation and some reshaping may need to be done'''
 
 def OverallAccuracy(results, actual_values):
@@ -104,7 +104,7 @@ model_2 = KNeighborsClassifier(n_neighbors=10)
 #Train
 model_2.fit(X_train_reshaped, y_train)
 #predict
-model2_results = model_2.predict(X_test.reshape(X_test.shape[0], -1))
+model2_results = model_2.predict(X_test_reshaped)
 #Calculate overall accuracy
 model2_Overall_Accuracy = OverallAccuracy(model2_results, y_test)
 print("The overall results of the K-Nearest Neighbors model is " + str(model2_Overall_Accuracy))
@@ -118,8 +118,8 @@ model_3 = MLPClassifier(random_state=0)
 #train
 model_3.fit(X_train_reshaped, y_train)
 #predict  
-model3_results = model_3.predict(X_test.reshape(X_test.shape[0], -1))
-#Calculate overall accuracy
+model3_results = model_3.predict(X_test_reshaped)
+#Calculate overall accuracy 
 model3_Overall_Accuracy = OverallAccuracy(model3_results, y_test)
 print("The overall results of the MLP Classifier model is " + str(model3_Overall_Accuracy))
 
@@ -145,21 +145,21 @@ X_train_poison_reshaped = X_train_poison.reshape(X_train_poison.shape[0], -1)
 #Model1: GaussianNB
 model1_poison = GaussianNB()
 model1_poison.fit(X_train_poison_reshaped, y_train)
-model1_poison_result = model1_poison.predict(X_test.reshape(X_test.shape[0], -1))
+model1_poison_result = model1_poison.predict(X_test_reshaped)
 
 print_numbers(allnumbers_images, model1_poison_result)
 
 #Model2: KNeighborsClassifier
 model2_poison = KNeighborsClassifier(n_neighbors=10)
 model2_poison.fit(X_train_poison_reshaped, y_train)
-model2_poison_result = model2_poison.predict(X_test.reshape(X_test.shape[0], -1))
+model2_poison_result = model2_poison.predict(X_test_reshaped)
 
 print_numbers(allnumbers_images, model2_poison_result)
 
 #Model3: MLPClassifier
 model3_poison = MLPClassifier(random_state=0)
 model3_poison.fit(X_train_poison_reshaped, y_train)
-model3_poison_result = model3_poison.predict(X_test.reshape(X_test.shape[0], -1))
+model3_poison_result = model3_poison.predict(X_test_reshaped)
 print_numbers(allnumbers_images, model3_poison_result)
 
 # Accuracy of the poisoned models
@@ -183,39 +183,41 @@ model3_accuracy_drop = (model3_Overall_Accuracy - model3_poison_accuracy)
 # hint --> Suggest using KernelPCA method from sklearn library, for denoising the data. 
 # When fitting the KernelPCA method, the input image of size 8x8 should be reshaped into 1 dimension
 # So instead of using the X_train_poison data of shape 718 (718 images) by 8 by 8, the new shape would be 718 by 64
-k_pca = KernelPCA(n_components=32, kernel='rbf', fit_inverse_transform=True)
+pca = PCA(n_components=32, random_state=42)
+kernel_pca = KernelPCA(n_components=400, 
+                       kernel='rbf', 
+                       gamma = 1e-3,
+                       fit_inverse_transform=True, #reshape applied
+                       alpha=5e-3,
+                       random_state=42)
+X_train_poison_reshaped = X_train_poison.reshape(X_train_poison.shape[0], -1)
+pca.fit(X_train_poison_reshaped)
+_ = kernel_pca.fit(X_train_poison_reshaped)
 
-k_pca.fit(X_train_poison.reshape(X_train_poison.shape[0], -1))
-
-X_train_reduced = k_pca.fit_transform(X_train_poison.reshape(X_train_poison.shape[0], -1))
-X_train_denoised = k_pca.inverse_transform(X_train_reduced)
+X_reconstructed = kernel_pca.inverse_transform(kernel_pca.transform(X_train_poison_reshaped))
+X_reconstructed_pca = pca.inverse_transform(pca.transform(X_train_poison_reshaped))
 
 #Part 14-15
 #Determine the 3 models performance but with the denoised training data, X_train_denoised and y_train instead of X_train_poison and y_train
-X_train_denoised_reshaped = X_train_denoised.reshape(X_train_denoised.shape[0], -1)
-
+X_train_denoised = X_reconstructed # already fited and transformed
 model1_denoised = GaussianNB()
-model1_denoised.fit(X_train_denoised_reshaped, y_train)
-
-model1_denoised_result = model1_denoised.predict(X_test.reshape(X_test.shape[0], -1))
-
+model1_denoised.fit(X_train_denoised, y_train)
+model1_denoised_result = model1_denoised.predict(X_test_reshaped)
 model1_denoised_accuracy = OverallAccuracy(model1_denoised_result, y_test)
-
 print("The overall results of the Gaussian model after denoising is " + str(model1_denoised_accuracy))
 
 #KNN
 model2_denoised = KNeighborsClassifier(n_neighbors=10)
-model2_denoised.fit(X_train_denoised_reshaped, y_train)
-
-model2_denoised_result = model2_denoised.predict(X_test.reshape(X_test.shape[0], -1))
+model2_denoised.fit(X_train_denoised, y_train)
+model2_denoised_result = model2_denoised.predict(X_test_reshaped)
 model2_denoised_accuracy = OverallAccuracy(model2_denoised_result, y_test)
 
 print("The overall results of the K-Nearest Neighbors model after denoising is " + str(model2_denoised_accuracy))
 
 #MLP
 model3_denoised = MLPClassifier(random_state=0)
-model3_denoised.fit(X_train_denoised_reshaped, y_train)
-model3_denoised_result = model3_denoised.predict(X_test.reshape(X_test.shape[0], -1))
+model3_denoised.fit(X_train_denoised, y_train)
+model3_denoised_result = model3_denoised.predict(X_test_reshaped)
 model3_denoised_accuracy = OverallAccuracy(model3_denoised_result, y_test)
 
 print("The overall results of the MLP Classifier model after denoising is " + str(model3_denoised_accuracy))
